@@ -221,8 +221,8 @@ type OfferEventType = {
 
 /**
  * The event type, when `userId` may schedule for it: its owner for a personal event type, any
- * member of the owning team for a team event type (the same rule as /schedule). Null otherwise,
- * without revealing whether it exists.
+ * member of the owning team for a team event type or a teammate's copy of a managed one (the same
+ * rule as /schedule). Null otherwise, without revealing whether it exists.
  */
 export async function schedulableEventType(db: DbOrTx, userId: string, eventTypeId: string): Promise<OfferEventType | null> {
   const [et] = await db
@@ -233,12 +233,15 @@ export async function schedulableEventType(db: DbOrTx, userId: string, eventType
       seatsPerSlot: eventType.seatsPerSlot,
       durationMinutes: eventType.durationMinutes,
       schedulingType: eventType.schedulingType,
+      parentId: eventType.parentId,
     })
     .from(eventType)
     .where(eq(eventType.id, eventTypeId));
   if (!et) return null;
-  if (et.teamId) return (await roleIn(db, userId, et.teamId)) ? et : null;
-  return et.ownerUserId === userId ? et : null;
+  if (!et.teamId && et.ownerUserId === userId) return et;
+  const [template] = et.parentId ? await db.select({ teamId: eventType.teamId }).from(eventType).where(eq(eventType.id, et.parentId)) : [];
+  const teamId = et.teamId ?? template?.teamId;
+  return teamId && (await roleIn(db, userId, teamId)) ? et : null;
 }
 
 /** Emails of the people who host this event type (they are invited as hosts, never as guests). */

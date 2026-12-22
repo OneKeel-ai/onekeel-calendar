@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Lock } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmailEmbedPanel } from "@/features/embed/email/email-embed-panel";
 import { EMPTY_MEETING_DETAILS, type MeetingDetailsValue } from "@/features/embed/email/meeting-details";
-import { type LoadBusy, pickPrincipal, pickType, planKey } from "@/features/embed/email/planner";
+import { pickPrincipal, pickType, planKey } from "@/features/embed/email/planner";
 import { choiceStorage, readChoice, writeChoice } from "@/features/embed/email/schedule-choice";
 import { privateHostNotice } from "@/features/privacy/components/wording";
 import { loadScheduleAvailability } from "../server/scheduling-actions";
@@ -34,14 +34,8 @@ export function ScheduleWorkspace({ principals, appUrl }: { principals: Scheduli
   const usable = principals.filter((p) => p.types.length > 0);
   const principal = pickPrincipal(principals, principalId);
   const type = principal ? pickType(principal.types, typeId) : undefined;
+  const teammates = principals.filter((p) => p.teamId !== null);
   const others = usable.filter((p) => p.teamId !== null);
-
-  // Viewing calendars is display only. For your own meeting types, show the first team you are in.
-  const viewTeamId = principal?.teamId ?? others[0]?.teamId ?? null;
-  const loadBusy = useCallback<LoadBusy>(
-    (start, end) => (viewTeamId ? loadScheduleAvailability(viewTeamId, start, end) : Promise.resolve({ members: [] })),
-    [viewTeamId],
-  );
 
   useEffect(() => {
     const choice = readChoice(choiceStorage(), principals);
@@ -85,9 +79,10 @@ export function ScheduleWorkspace({ principals, appUrl }: { principals: Scheduli
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {usable.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
+                {[...usable, ...teammates.filter((p) => p.types.length === 0)].map((p) => (
+                  <SelectItem key={p.id} value={p.id} disabled={p.types.length === 0}>
                     {p.label}
+                    {p.types.length === 0 && " (needs a meeting type)"}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -139,7 +134,7 @@ export function ScheduleWorkspace({ principals, appUrl }: { principals: Scheduli
             key={planKey(principal.id, type.id)}
             target={type.target}
             appUrl={appUrl}
-            planner={{ hostLabel: self ? "you" : principal.label, loadBusy: viewTeamId ? loadBusy : undefined }}
+            planner={{ hostLabel: self ? "you" : principal.label, loadBusy: teammates.length ? loadScheduleAvailability : undefined }}
             // Every type here has one host (personal, or a single-host team type). The server still
             // refuses times added by hand for seated types, and that error is shown by the switch.
             offer={{ eventTypeId: type.id, value: details, onChange: setDetails, manualTimes: true, privateHost: Boolean(type.privateHost) }}

@@ -54,6 +54,10 @@ export const PERSON_COLORS = [
   { block: "bg-rose-500/75", swatch: "bg-rose-500" },
   { block: "bg-teal-600/75", swatch: "bg-teal-600" },
   { block: "bg-orange-600/75", swatch: "bg-orange-600" },
+  { block: "bg-lime-600/75", swatch: "bg-lime-600" },
+  { block: "bg-fuchsia-500/75", swatch: "bg-fuchsia-500" },
+  { block: "bg-indigo-700/75", swatch: "bg-indigo-700" },
+  { block: "bg-stone-500/75", swatch: "bg-stone-500" },
 ] as const;
 
 /** Color by position in the full returned list, so a person keeps one color while others are ticked. */
