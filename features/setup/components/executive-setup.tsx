@@ -39,7 +39,11 @@ export function ExecutiveSetupSteps({ compact = false }: { compact?: boolean }) 
             Calendars
           </Link>{" "}
           page. This one-time step is required: your access to their calendar, or your own Zoom, can&apos;t stand in for
-          it. After that they don&apos;t need to do anything. Until they connect, no times can be offered for them.
+          it. They also choose a username on their{" "}
+          <Link href="/settings/profile" className={A}>
+            Profile
+          </Link>{" "}
+          page. After that they don&apos;t need to do anything. Until they connect, no times can be offered for them.
         </li>
         <li>
           A team owner or admin creates a meeting type in that team with only the executive as host. For a managed type,

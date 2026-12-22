@@ -96,7 +96,7 @@ export async function loadTeamPrincipalsWithHosts(db: Database, userId: string):
     for (const m of members) {
       if (seen.has(m.userId)) continue;
       seen.add(m.userId);
-      waiting.push({ id: principalId(team.id, m.userId), label: m.name, teamId: team.id, types: [] });
+      waiting.push({ id: principalId(team.id, m.userId), label: m.name, teamId: team.id, types: [], needs: m.username ? "a meeting type" : "a username" });
     }
   return { principals: [...principals, ...waiting.toSorted((a, b) => a.label.localeCompare(b.label))], hostOf };
 }

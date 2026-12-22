@@ -82,7 +82,7 @@ export function ScheduleWorkspace({ principals, appUrl }: { principals: Scheduli
                 {[...usable, ...teammates.filter((p) => p.types.length === 0)].map((p) => (
                   <SelectItem key={p.id} value={p.id} disabled={p.types.length === 0}>
                     {p.label}
-                    {p.types.length === 0 && " (needs a meeting type)"}
+                    {p.needs && ` (needs ${p.needs})`}
                   </SelectItem>
                 ))}
               </SelectContent>

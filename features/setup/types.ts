@@ -29,7 +29,7 @@ export type ScheduleType = {
  * opaque stable id per team + actual host, labelled with the host's name, teamId = the team the
  * user is an authorized member of. Booking always goes to that host's own event type.
  */
-export type SchedulingPrincipal = { id: string; label: string; teamId: string | null; types: ScheduleType[] };
+export type SchedulingPrincipal = { id: string; label: string; teamId: string | null; types: ScheduleType[]; /** Teammates who can't be picked yet (no types): what is missing. */ needs?: string };
 
 /** One member's day(s) for the busy view: working hours and busy blocks only (no titles). */
 export type MemberAvailability = {
