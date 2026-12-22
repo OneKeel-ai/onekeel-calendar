@@ -32,7 +32,15 @@ describe("groupTeamTypes", () => {
     expect(charlie.types[1]).toMatchObject({ hidden: true, target: { kind: "teamEventType", calLink: "team/ekko/deep-dive" } });
   });
 
-  it("leaves out managed, multi-host, disabled, managed copies and ex-member hosts", () => {
+  it("lists a member's copy of a managed type under that member, on their own booking page", () => {
+    const [group] = groupTeamTypes([
+      { team, members: [{ userId: "charlie", name: "Charlie", username: "charlie" }], types: [et({ id: "tmpl", schedulingType: "managed" }), et({ id: "copy", parentId: "tmpl", schedulingType: null })] },
+    ]);
+    expect(group).toMatchObject({ label: "Charlie", types: [{ id: "copy", target: { kind: "eventType", calLink: "charlie/intro" } }] });
+    expect(group!.types).toHaveLength(1);
+  });
+
+  it("leaves out managed templates, multi-host, disabled, copies without a booking page and ex-member hosts", () => {
     const groups = groupTeamTypes([
       {
         team,

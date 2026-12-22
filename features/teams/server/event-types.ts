@@ -49,6 +49,14 @@ export async function listTeamEventTypes(db: Database, actorId: string, teamId: 
   return withHosts(db, await loadEventTypeViews(db, rows));
 }
 
+/** Members' copies of these managed templates, each hosted by its owner alone. Not role-checked: pass templates from `listTeamEventTypes`. */
+export async function copiesOf(db: Database, templates: readonly TeamEventTypeView[]): Promise<TeamEventTypeView[]> {
+  if (!templates.length) return [];
+  const rows = await db.select().from(eventType).where(inArray(eventType.parentId, templates.map((t) => t.id))).orderBy(asc(eventType.position), asc(eventType.createdAt));
+  const hosts = new Map(templates.map((t) => [t.id, t.hosts]));
+  return (await loadEventTypeViews(db, rows)).map((v) => ({ ...v, hosts: (hosts.get(v.parentId!) ?? []).filter((h) => h.userId === v.ownerUserId) }));
+}
+
 export async function getTeamEventType(db: Database, actorId: string, teamId: string, id: string): Promise<TeamEventTypeView> {
   await requireTeamRole(db, actorId, teamId, "admin");
   const rows = await db.select().from(eventType).where(and(eq(eventType.id, id), eq(eventType.teamId, teamId)));

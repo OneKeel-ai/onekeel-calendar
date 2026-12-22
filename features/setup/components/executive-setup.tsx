@@ -41,7 +41,10 @@ export function ExecutiveSetupSteps({ compact = false }: { compact?: boolean }) 
           page. This one-time step is required: your access to their calendar, or your own Zoom, can&apos;t stand in for
           it. After that they don&apos;t need to do anything. Until they connect, no times can be offered for them.
         </li>
-        <li>A team owner or admin creates a meeting type in that team with only the executive as host.</li>
+        <li>
+          A team owner or admin creates a meeting type in that team with only the executive as host. For a managed type,
+          assign the executive, not yourself: whoever is assigned hosts the meeting.
+        </li>
         <li>
           On Email times, choose the executive under Scheduling for, pick the meeting type and tick times. You can view
           teammates&apos; calendars there to cross-check. Viewing a calendar never invites anyone.
