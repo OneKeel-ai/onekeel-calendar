@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { calendarGuard, eventType, membership } from "@/db/schema";
+import { calendarGuard, eventType, membership, user } from "@/db/schema";
 import { saveOffer } from "@/features/offers/server/service";
 import { loadSetup } from "@/features/setup/server/load";
 import { createTeamEventType, setManaged, setTeamEventTypeEnabled } from "@/features/teams/server/event-types";
@@ -41,6 +41,11 @@ describe("scheduling for teammates", () => {
     const sales = await createTeam(db, "bob", { name: "Sales", slug: "sales", logoUrl: null, brandColor: null });
     await db.insert(membership).values([{ teamId: sales, userId: "joe", role: "member" }, { teamId: sales, userId: "cy", role: "member" }]);
     expect(await names("bob")).toEqual(["You:0", "Cy:1", "Ada:0", "Dee:0", "Joe:0"]);
+  });
+
+  it("says a username is missing when that is what keeps the copy from being booked", async () => {
+    await db.update(user).set({ username: null }).where(eq(user.id, "cy"));
+    expect((await list("bob")).slice(1).map((p) => [p.label, p.needs])).toEqual([["Ada", "a meeting type"], ["Cy", "a username"], ["Dee", "a meeting type"]]);
   });
 
   it("lets teammates send times for the copy, and nobody else", async () => {
